@@ -1,0 +1,47 @@
+/* Import after sportiq.css. Scope to SPORTIQ; remove conflicting old declarations. */
+.si-app {
+ --bg:#041A13; --deep:#020F0A; --surface:#09291D; --emerald:#086344;
+ --gold:#E8BC59; --gold-hi:#FFE7A3; --gold-low:#AE7627; --yellow:#F7D54A;
+ --bordeaux:#791C38; --text:#F6F5ED; --muted:#A5BCAD;
+ --metal:linear-gradient(180deg,#FFE9B0 0%,#F2CB72 24%,#E6B64F 55%,#BA842E 100%);
+ --panel:radial-gradient(ellipse at 82% 0%,rgba(27,102,64,.18),transparent 58%),linear-gradient(155deg,#103523 0%,#08271A 46%,#041C12 100%);
+ color:var(--text); background:radial-gradient(ellipse at 95% 0%,#103D28 0%,transparent 42%),linear-gradient(160deg,#041A13,#020F0A);
+ font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; font-variant-numeric:tabular-nums;
+}
+.si-app .si-main{padding:16px 16px calc(88px + env(safe-area-inset-bottom));gap:18px}
+.si-app .si-header{background:linear-gradient(180deg,#06271A,#041A13);border-bottom:1px solid #ffffff0b;padding:12px 16px;min-height:60px}
+.si-app .si-brand{font-size:22px;letter-spacing:-.05em;gap:8px}
+.si-app .si-brand img{width:142px;height:auto;filter:drop-shadow(0 0 5px #e8bc5950)}
+.si-app .si-brand svg{filter:drop-shadow(0 0 2px #ffdf91) drop-shadow(0 0 9px #e8bc5960)}
+.si-app h1{font-size:32px;line-height:1.07;font-weight:780;letter-spacing:-.045em}
+.si-app h2{font-size:19px;line-height:1.22;letter-spacing:-.025em}
+.si-app .si-kicker{font-size:10px;letter-spacing:.21em;color:var(--gold-hi)}
+.si-app .si-panel,.si-app .si-match{position:relative;isolation:isolate;overflow:hidden;border:1px solid #a2d4a326;border-radius:14px;background:var(--panel);box-shadow:0 10px 24px #0005,inset 0 1px 0 #ffffff0d,inset 0 -1px 0 #0006}
+.si-app .si-panel::before,.si-app .si-match::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 5% 0%,#8cdda112,transparent 55%)}
+.si-app .si-kpi{padding:13px;min-height:105px;gap:6px}.si-app .si-value{font-size:26px;letter-spacing:-.045em}
+.si-app .si-grid{gap:10px}
+.si-app .si-btn--primary,.si-app .si-tab[aria-selected=true]{background:var(--metal);color:#142014;border:1px solid #ffe4a0;box-shadow:inset 0 1px 0 #fff8,0 4px 13px #dca64229;font-weight:750;text-shadow:0 1px 0 #ffe9aa45}
+.si-app .si-btn--primary{min-height:48px;border-radius:11px}
+.si-app .si-hero,.si-app .si-cinematic-hero{position:relative;isolation:isolate;overflow:hidden;min-height:210px;border-radius:17px;border:1px solid #dbb55738;padding:20px;background:radial-gradient(ellipse at 90% 15%,#1d704b70,transparent 60%),linear-gradient(135deg,#0b3523,#041a13 58%,#020f0a);box-shadow:0 15px 32px #0006,inset 0 1px 0 #ffffff13}
+.si-app .si-cinematic-hero .si-art,.si-app .si-hero__art{position:absolute;inset:0 0 0 auto;width:62%;height:100%;object-fit:cover;object-position:70% 30%;z-index:-2;mask-image:linear-gradient(90deg,transparent 0%,#000 29%)}
+.si-app .si-cinematic-hero::after,.si-app .si-hero::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#041a13 0%,#041a13e0 25%,#041a1370 52%,transparent 85%),linear-gradient(0deg,#041a13b0,transparent 36%)}
+.si-app .si-cinematic-copy{position:relative;z-index:1;max-width:65%;display:grid;gap:10px}
+.si-app .si-player-hero{min-height:218px;background:radial-gradient(ellipse at 90% 8%,#a52d4a80,transparent 65%),linear-gradient(130deg,#411724,#791c38 58%,#160c12)}
+.si-app .si-player-hero::after{background:linear-gradient(90deg,#251017 0%,#421623c7 30%,transparent 75%),linear-gradient(0deg,#041a13,transparent 30%)}
+.si-app .si-player-hero .si-art{width:64%;object-position:66% 24%}
+.si-app .si-player-hero .si-cinematic-copy{max-width:52%;align-content:center;min-height:175px}
+.si-app .si-score-feature{position:relative;isolation:isolate;overflow:hidden;padding:18px;border-radius:14px;border:1px solid #e8bc594d;background:radial-gradient(ellipse at 60% 100%,#ad3c384f,transparent 58%),linear-gradient(135deg,#301219,#561b29 53%,#23141a);box-shadow:inset 0 1px 0 #ffffff15,0 8px 20px #0005;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.si-app .si-score-feature::after{content:'';position:absolute;z-index:-1;inset:auto -12% 9% 12%;height:42%;border-bottom:1px solid #ffd2809e;border-radius:50%;box-shadow:0 5px 15px #e69b4b55;transform:rotate(-8deg);pointer-events:none}
+.si-app .si-score-feature strong{font-size:40px;line-height:1;letter-spacing:-.04em}
+.si-app .si-score-chance{padding:10px;border:1px solid #e8bc5966;border-radius:14px;text-align:center;background:#220e1580;color:#ffe7a3;display:grid;gap:3px}
+.si-app .si-score-chance b{font-size:23px}.si-app .si-score-chance small{font-size:10px;color:var(--text)}
+.si-app .si-track{height:9px;background:#1a3e2a;box-shadow:inset 0 1px 3px #0005}.si-app .si-track>span{background:linear-gradient(180deg,#a4f6ae,#4bd278 45%,#239951);box-shadow:0 0 7px #58da6e45}
+.si-app .si-prob-bar{height:11px;gap:3px}.si-app .si-prob-bar>span:nth-child(1){background:linear-gradient(#8df3a3,#25ae61)}.si-app .si-prob-bar>span:nth-child(2){background:linear-gradient(#ffe49b,#e0af44)}.si-app .si-prob-bar>span:nth-child(3){background:linear-gradient(#da6a83,#791c38)}
+.si-app .si-chart .series{stroke:#f3cb66;stroke-width:2.5;filter:drop-shadow(0 0 3px #e8bc5940)}
+.si-app .si-bottom{background:linear-gradient(180deg,#09291de8,#03170ff8);border-top:1px solid #e8bc5930;box-shadow:0 -8px 25px #0004;backdrop-filter:blur(16px)}
+.si-app .si-nav-item[aria-current=page]{color:#ffdc81}.si-app .si-nav-item[aria-current=page] svg{filter:drop-shadow(0 0 4px #e8bc5960)}
+.si-app .si-demo{font-size:11px;color:#b5caba}.si-app .si-source{font-size:12px;color:#b5caba;line-height:1.4}
+.si-app .si-art-fallback{position:absolute;inset:0 0 0 45%;display:grid;place-items:center;z-index:-2;color:#adc2b2;font-size:12px}
+@media(min-width:768px){.si-app .si-main{padding:28px 30px 100px;gap:24px}.si-app .si-cinematic-hero{min-height:270px;padding:26px}}
+@media(min-width:1100px){.si-app .si-main{padding-bottom:48px}}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){.si-app .si-panel,.si-app .si-btn{transition:transform 180ms ease,box-shadow 180ms ease}.si-app .si-panel[data-interactive=true]:hover{transform:translateY(-2px);box-shadow:0 15px 28px #0006}.si-app .si-btn:hover{filter:brightness(1.05)}}
