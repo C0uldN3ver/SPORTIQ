@@ -1,6 +1,6 @@
 # packages/contracts
 
-Gedeelde schema's tussen frontend en backend. De backend (services/api) valideert hiertegen; de frontend gebruikt dezelfde vormen.
+Gedeelde schema's tussen frontend en backend. De API (services/sportiq/api) volgt dit schema en services/tests/test_api.py valideert ertegen; de frontend gebruikt dezelfde vormen.
 
 | Bestand | Blueprint | Status |
 |---|---|---|

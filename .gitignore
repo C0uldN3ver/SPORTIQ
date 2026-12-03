@@ -23,3 +23,8 @@ secrets/
 Thumbs.db
 .idea/
 .vscode/
+
+# lokale data (ruwe snapshots, SQLite) — nooit committen; reproduceerbaar via `sportiq ingest`
+data/
+*.db
+*.egg-info/

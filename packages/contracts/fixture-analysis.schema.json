@@ -4,32 +4,152 @@
   "title": "GET /v1/fixtures/{id}/analysis — respons (blueprint p.35)",
   "description": "Eén voorspelling voor één wedstrijd. Elke respons draagt data_status; een DEMO- of PARTIAL-status mag in geen enkele export verdwijnen.",
   "type": "object",
-  "required": ["schema_version", "entity_id", "fixture_id", "kickoff_utc", "as_of", "source_refs", "data_status", "model_version", "dataset_hash", "coverage", "missing_fields", "locked", "error_code"],
+  "required": [
+    "schema_version",
+    "entity_id",
+    "fixture_id",
+    "match_date",
+    "kickoff_utc",
+    "as_of",
+    "source_refs",
+    "data_status",
+    "model_version",
+    "dataset_hash",
+    "coverage",
+    "missing_fields",
+    "locked",
+    "error_code"
+  ],
   "properties": {
-    "schema_version": { "type": "string" },
-    "entity_id": { "type": "string", "description": "Voorspellings-ID, gelijk in Simple en Advanced." },
-    "fixture_id": { "type": "string" },
-    "kickoff_utc": { "type": "string", "format": "date-time" },
-    "as_of": { "type": "string", "format": "date-time", "description": "Cutoff: alleen informatie die op dit moment bekend was." },
-    "source_refs": { "type": "array", "items": { "type": "string" } },
-    "data_status": { "enum": ["DEMO", "LIVE", "STALE", "PARTIAL", "BLOCKED", "VERIFIED"] },
-    "model_version": { "type": "string" },
-    "dataset_hash": { "type": "string" },
-    "coverage": { "type": "number", "minimum": 0, "maximum": 1 },
-    "missing_fields": { "type": "array", "items": { "type": "string" } },
+    "schema_version": {
+      "type": "string"
+    },
+    "entity_id": {
+      "type": "string",
+      "description": "Voorspellings-ID, gelijk in Simple en Advanced."
+    },
+    "fixture_id": {
+      "type": "string"
+    },
+    "kickoff_utc": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Null wanneer de bron geen betrouwbare tijdzone geeft; dan geldt alleen match_date."
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Cutoff: alleen informatie die op dit moment bekend was."
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "data_status": {
+      "enum": [
+        "DEMO",
+        "LIVE",
+        "STALE",
+        "PARTIAL",
+        "BLOCKED",
+        "VERIFIED"
+      ]
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "dataset_hash": {
+      "type": "string"
+    },
+    "coverage": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "missing_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "probabilities_1x2": {
-      "type": ["array", "null"], "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 3, "maxItems": 3,
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "minItems": 3,
+      "maxItems": 3,
       "description": "Thuis, gelijk, uit. Null wanneer de data-quality gate faalt (onvoldoende data)."
     },
     "top_score": {
-      "type": ["object", "null"],
-      "properties": { "home": { "type": "integer", "minimum": 0 }, "away": { "type": "integer", "minimum": 0 }, "p": { "type": "number", "minimum": 0, "maximum": 1 } }
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "home": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "away": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "p": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
     },
-    "lambda_home": { "type": ["number", "null"], "minimum": 0 },
-    "lambda_away": { "type": ["number", "null"], "minimum": 0 },
-    "explanation": { "type": ["string", "null"] },
-    "locked": { "type": "boolean" },
-    "error_code": { "type": ["string", "null"], "examples": ["INSUFFICIENT_DATA", "FIXTURE_POSTPONED", "PROVIDER_TIMEOUT"] }
+    "lambda_home": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "lambda_away": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "explanation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "locked": {
+      "type": "boolean"
+    },
+    "error_code": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "examples": [
+        "INSUFFICIENT_DATA",
+        "FIXTURE_POSTPONED",
+        "PROVIDER_TIMEOUT"
+      ]
+    },
+    "match_date": {
+      "type": "string",
+      "format": "date"
+    }
   },
   "additionalProperties": false
 }

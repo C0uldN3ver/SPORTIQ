@@ -31,6 +31,29 @@ jobs:
           path: tests/out/
           if-no-files-found: ignore
 
+  backend-tests:
+    name: Backend-tests (pytest, migraties, lock-trigger op Postgres)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: sqtest
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e "services[dev]"
+      - run: python -m pytest -q services/tests
+        env:
+          SPORTIQ_TEST_PG_URL: postgresql://postgres:ci@localhost:5432/sqtest
+
   secret-scan:
     name: Geheimen-scan
     runs-on: ubuntu-latest

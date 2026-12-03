@@ -1,6 +1,6 @@
 {
   "name": "sportiq",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "SPORTIQ — Football Intelligence. Fase 1: frontend-demo met DEMO-data; backend, data en betalingen volgen na de beslissingen in docs/VOORBEREIDINGSPLAN.md.",
   "license": "UNLICENSED",
@@ -11,7 +11,8 @@
     "test:routes": "node tests/e2e/routes.test.js",
     "test:nav": "node tests/e2e/nav.test.js",
     "test:scan": "node tests/e2e/scan.test.js",
-    "test:perf": "node tests/e2e/perf.test.js"
+    "test:perf": "node tests/e2e/perf.test.js",
+    "test:backend": "python3 -m pytest -q services/tests"
   },
   "devDependencies": {
     "playwright": "1.63.0"

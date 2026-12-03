@@ -11,9 +11,9 @@ Dit plan beschrijft wat nodig is om van de huidige demo een werkend product te m
 | Onderdeel | Stand nu |
 |---|---|
 | Frontend | 34 routes werken, Simple en Advanced, getest op 320–1440 px. Alles wat je ziet is **DEMO-data** (verzonnen clubs en spelers, vaste demodatum 2 december 2026). |
-| Backend, database, accounts, betalingen | **Bestaan nog niet.** De app is een statische pagina zonder server. |
-| Voorspellingsmodel | Poisson-berekening met **handmatige** parameters, dus geen getraind model en geen bewezen nauwkeurigheid. |
-| Echte data | **Nog niet gekoppeld.** Er is geen provider gekozen, er zijn geen sleutels en er is geen rechtencheck gedaan. |
+| Backend | **Werkt lokaal en in Docker (3 december 2026):** database (27 tabellen), ingest met kwaliteitsgate, prediction lock, read-only API. Nog niet gehost. |
+| Voorspellingsmodel | Basisfrequentie, Elo, Poisson en Dixon-Coles, getraind en getest op 1.317 echte wedstrijden (2015/16). Elo is aantoonbaar beter dan de basisfrequentie; bewijs van een praktisch voordeel is er niet. De app zelf rekent nog met handmatige demo-parameters. |
+| Echte data | **Historisch, alleen onderzoek:** StatsBomb Open Data 2015/16 (Premier League, La Liga, Serie A, Ligue 1). Actuele data: nog geen provider gekozen en geen rechtencheck. Accounts en betalingen: nog niet gebouwd. |
 | Netwerk in deze Claude-omgeving | Getest op 2 december 2026: `raw.githubusercontent.com` (StatsBomb Open Data) en `api.anthropic.com` zijn **bereikbaar**. `football-data.co.uk`, `api.sportmonks.com` en `v3.football.api-sports.io` worden door de netwerkinstelling **geblokkeerd**. Zodra je een bron kiest, vraag ik die host aan via een goedkeuringskaart. |
 | Repo | Deze repo is **publiek**. Zie §8. |
 
@@ -151,11 +151,11 @@ Een fase is klaar wanneer de vooraf vastgestelde test slaagt **en** er bewijs is
 
 | Fase | Inhoud | Klaar wanneer | Wachten op |
 |---|---|---|---|
-| **0 — Fundament** ✔ | Repo opgeschoond, app geëxporteerd, tests en CI, contracts, dit plan | CI groen; 71/71 blueprint, 340/340 route-renders | — |
+| **0 — Fundament** ✔ | Repo opgeschoond, app geëxporteerd, tests en CI, contracts, dit plan | Lokaal: 71/71 blueprint, 340/340 route-renders | — |
 | **1 — Acceptatie** | Jij keurt de schermen goed en neemt beslissingen B1–B6 | Beslissingen vastgelegd in `docs/BESLISSINGEN.md` | jou |
 | **2a — Providerproef** | Proefdata ophalen; veldmatrix per competitie en seizoen (xG, line-ups, blessures, timestamps, odds, beelden); missende velden en latentie meten | Rapport `docs/data/veldmatrix.md`, met kosten en rechtenvragen | proefsleutel en netwerk |
-| **2b — Data Foundation** | DB-schema, ingest, data-quality gate, historisch datasetmanifest | Eén competitie volledig geladen; gate test "onvoldoende data"; idempotente sync | DB-account |
-| **3 — Baseline-model** | Elo en Poisson/Dixon-Coles, walk-forward backtest, kalibratie | Reproduceerbare run (zelfde hash, zelfde uitkomst); rapport met alle slechte resultaten; vergelijking met een simpele baseline | 2b |
+| **2b — Data Foundation** (deels ✔) | DB-schema, ingest, data-quality gate, historisch datasetmanifest | Eén competitie volledig geladen; gate test "onvoldoende data"; idempotente sync | DB-account |
+| **3 — Baseline-model** (eerste versie ✔) | Elo en Poisson/Dixon-Coles, walk-forward backtest, kalibratie | Reproduceerbare run (zelfde hash, zelfde uitkomst); rapport met alle slechte resultaten; vergelijking met een simpele baseline | 2b |
 | **4 — Live dagoverzicht** | API en frontend-koppeling; echte fixtures in jouw tijdzone; prediction lock; uitslagkoppeling | Home toont echte wedstrijden van vandaag; lock is onwijzigbaar; DEMO-label alleen waar het nog klopt | 3 en hosting |
 | **5 — Onderzoek en agents** | Audit na de wedstrijd, champion/challenger, AI-agents met kostenlog | Agentstatus komt uit echte runs; kosten per fixture gemeten | Claude API-sleutel |
 | **6 — Forward test** | Minstens enkele maanden vergrendelde voorspellingen zonder inzet | Openbaar journaal; eerlijke evaluatie | tijd |
