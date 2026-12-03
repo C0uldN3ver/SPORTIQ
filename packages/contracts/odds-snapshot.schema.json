@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sportiq.local/contracts/odds-snapshot.schema.json",
+  "title": "odds_snapshot (blueprint p.31)",
+  "description": "Marktnotering uitsluitend voor onderzoek en benchmark. Geen Bet365-scraping, geen automatische inzet, geen bookmakeraccounts.",
+  "type": "object",
+  "required": ["id", "source_id", "bookmaker_id", "fixture_id", "market_id", "selection_id", "odds", "odds_format", "observed_at_utc", "status", "rules_version", "ingest_run_id"],
+  "properties": {
+    "id": { "type": "string" },
+    "source_id": { "type": "string", "description": "Verwijzing naar source_registry, met rechtenstatus." },
+    "bookmaker_id": { "type": "string" },
+    "fixture_id": { "type": "string" },
+    "market_id": { "type": "string", "examples": ["1X2", "CORRECT_SCORE", "OU_2_5"] },
+    "selection_id": { "type": "string" },
+    "odds": { "type": "number", "exclusiveMinimum": 1 },
+    "odds_format": { "enum": ["decimal"] },
+    "currency": { "type": ["string", "null"] },
+    "observed_at_utc": { "type": "string", "format": "date-time" },
+    "status": { "enum": ["open", "suspended", "stale"] },
+    "rules_version": { "type": "string" },
+    "ingest_run_id": { "type": "string" }
+  },
+  "additionalProperties": false
+}

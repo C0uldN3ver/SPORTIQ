@@ -1,0 +1,134 @@
+const { chromium } = require('playwright');
+const base = require('./base').URL;
+const R = []; const ok = (id, cond, info) => { R.push([id, cond ? 'PASS' : 'FAIL', info || '']); console.log(cond ? 'PASS' : 'FAIL', id, info || ''); };
+(async () => {
+  const b = await chromium.launch();
+  const cx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, timezoneId: 'America/New_York' });
+  const p = await cx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const txt = s => p.$eval(s, e => e.textContent.replace(/\s+/g, ' ').trim()).catch(() => '');
+  const n = s => p.$$eval(s, l => l.length);
+  const clk = async s => { await p.click(s); await p.waitForTimeout(120); };
+  await p.goto(base + '#overview'); await p.waitForTimeout(250);
+  // §05 homepage
+  ok('05.date', /december 2026/i.test(await txt('.hd-date')), await txt('.hd-date'));
+  ok('05.h1-today', /Vandaag 3 wedstrijden/.test(await txt('.home-day h1')), await txt('.home-day h1'));
+  ok('05.today-cards', await n('#daylist .daycard') === 3 && /2 analyses • 1 onvoldoende data/.test(await txt('.hd-sum')), await txt('.hd-sum'));
+  const times = await p.$$eval('#daylist .dc-time', l => l.map(x => x.firstChild.textContent));
+  ok('05.sorted-time', JSON.stringify(times) === JSON.stringify([...times].sort()), times.join(','));
+  ok('05.kickoff-local', times.join() === '20:00,20:45,21:00', 'Europe/Amsterdam-wandtijd, browser in America/New_York');
+  ok('05.crests', await n('#daylist .daycard .crest') === 6);
+  ok('05.pred+chance', /\d–\d/.test(await txt('.daycard .pb b')) && /kans/.test(await txt('.daycard .pb em')), await txt('.daycard .pb'));
+  const x12 = await p.$$eval('.daycard:first-child .x12l span', l => l.map(x => parseFloat(x.textContent.replace(/[^\d,]/g, '').replace(',', '.'))));
+  ok('05.1x2-sum', Math.abs(x12.reduce((a, c) => a + c, 0) - 100) < 0.2, x12.join(' / '));
+  ok('05.explain', (await txt('.daycard .dc-why')).length > 60, (await txt('.daycard .dc-why')).slice(0, 90));
+  ok('05.status', /Vergrendeld T-6h/.test(await txt('.daycard .dc-st')), await txt('.daycard .dc-st'));
+  ok('05.verification', /laatste update 02-12/.test(await txt('.daycard .dstat')), await txt('.daycard .dstat'));
+  ok('05.group-comp', (await p.$$eval('.cg-h h2', l => l.map(x => x.textContent))).join() === 'Premier League,La Liga');
+  ok('BP05.22 onvoldoende-data', /Onvoldoende data/.test(await txt('.daycard.nodata')) && /—/.test(await txt('.daycard.nodata .pb')) && await n('.daycard.nodata .si-prob-bar') === 0, (await txt('.daycard.nodata .dc-why')).slice(0, 80));
+  ok('BP32 dcode', await n('.dstat .dcode') >= 3);
+  ok('BP31.09 nav Account', /Account/.test(await txt('nav.si-bottom-nav, .bnav, nav[aria-label*="Hoofd"]')) || await p.evaluate(() => [...document.querySelectorAll('a[href="#profile"]')].some(a => /Account/.test(a.textContent))));
+  ok('BP p.6 geen groene stip', await n('.kpis .live') === 0);
+  ok('05.no-20-stats-first', await p.evaluate(() => { const d = document.querySelector('#daylist'), k = document.querySelector('.kpis'); return !!(d.compareDocumentPosition(k) & Node.DOCUMENT_POSITION_FOLLOWING); }));
+  ok('05.simple-no-lambda', await n('.dc-adv') === 0);
+  // gisteren: afgelopen met voorspeld vs werkelijk gescheiden
+  await clk('[data-set="home.day"][data-val="yesterday"]');
+  ok('05.yesterday', await n('#daylist .daycard.fin') === 2 && await n('#daylist .daycard.nodata') === 1, await n('#daylist .daycard') + ' kaarten');
+  ok('BP03 uitgesteld', /Uitgesteld/.test(await txt('.daycard.nodata')) && /telt niet/.test(await txt('.daycard.nodata')), (await txt('.daycard.nodata .dc-st')));
+  ok('05.pred-vs-actual', /Voorspeld \(vooraf\)/.test(await txt('.daycard.fin .pb')) && /Werkelijke uitslag/.test(await txt('.daycard .pb.act')), await txt('.daycard.fin .dc-pred'));
+  await clk('[data-set="home.day"][data-val="tomorrow"]');
+  const tm = await p.$$eval('#daylist .dc-time small', l => l.map(x => x.textContent));
+  ok('05.tomorrow', tm.length === 2 && tm.every(x => /3 dec/.test(x)), tm.join('|'));
+  await clk('[data-set="home.day"][data-val="upcoming"]'); ok('05.upcoming', await n('#daylist .daycard') === 7);
+  await clk('[data-set="home.day"][data-val="past"]'); ok('05.past', await n('#daylist .daycard.fin') === 6 && await n('#daylist .daycard.nodata') === 1);
+  await p.selectOption('#i-home-sort', 'status'); await p.waitForTimeout(150); ok('BP05.21 sort-status', (await p.$$eval('.cg-h h2', l => l.map(x => x.textContent))).join() === 'Afgerond,Uitgesteld'); await p.selectOption('#i-home-sort', 'time'); await p.waitForTimeout(100);
+  const pastT = await p.$$eval('#daylist .compgroup', l => l.length); ok('05.past-grouped', pastT >= 1, pastT + ' groepen');
+  await p.selectOption('#i-home-comp', 'Eredivisie'); await p.waitForTimeout(150);
+  ok('05.comp-filter', (await p.$$eval('.cg-h h2', l => l.map(x => x.textContent))).every(x => x === 'Eredivisie'));
+  await clk('[data-set="home.day"][data-val="today"]');
+  ok('05.empty-state', await n('#daylist .daycard') === 0 && /SPORTIQ vult geen wedstrijden aan/.test(await txt('#daylist .empty')), await txt('#daylist .empty'));
+  await p.selectOption('#i-home-comp', 'all'); await p.waitForTimeout(150);
+  // favorieten
+  await clk('.fav-t');
+  ok('05.fav-empty', /nog geen favoriete teams/.test(await txt('#daylist .empty')));
+  await clk('.favpick button:nth-child(3)');
+  ok('05.fav-filter', await n('#daylist .daycard') === 1, await txt('#daylist .dc-teams'));
+  await p.reload(); await p.waitForTimeout(250);
+  ok('05.fav-persist', await p.evaluate(() => JSON.parse(localStorage.getItem('sportiq-favs')).length === 1));
+  await clk('.daycard .fav.on'); ok('05.fav-toggle-off', await p.evaluate(() => JSON.parse(localStorage.getItem('sportiq-favs')).length === 0));
+  ok('05.autoupdate', await p.evaluate(() => /gecontroleerd \d\d:\d\d/.test(document.querySelector('#homecheck').textContent)));
+  // §08 info icon
+  await clk('.datastrip .info-i'); const g = await txt('.sheet'); ok('08.info-dstat', /Wat is het/i.test(g) || /Hoe/.test(g), g.slice(0, 90));
+  await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+  await clk('.daycard .x12l .info-i'); const g2 = await txt('.sheet'); ok('08.info-x12', /dt|Wat/.test(g2) && g2.length > 80, g2.slice(0, 100)); await p.keyboard.press('Escape');
+  // §08 match simple
+  await p.goto(base + '#match-m01'); await p.waitForTimeout(250);
+  ok('08.simple-default', await p.evaluate(() => document.body.classList.contains('simple')));
+  const q = await p.$$eval('.explain .ex > div > b', l => l.map(x => x.textContent)); ok('08.8-questions', q.length === 8, q.join(' | '));
+  ok('08.no-contradiction', !/bevestigde blessures/.test(await txt('.explain')) , 'm01 blessures = bronconflict');
+  ok('08.adv-hidden', await p.$$eval('.adv-only', l => l.every(e => getComputedStyle(e).display === 'none')));
+  ok('08.tabs-simple', await n('.utabs [data-set=matchTab]') === 5);
+  await clk('.mode-pill'); ok('08.toggle-adv', await n('.utabs [data-set=matchTab]') === 11 && await p.evaluate(() => [...document.querySelectorAll('.adv-only')].some(e => getComputedStyle(e).display !== 'none')));
+  await p.reload(); await p.waitForTimeout(250); ok('08.mode-persist', /Advanced/.test(await txt('.mode-pill')));
+  await p.goto(base + '#overview'); await p.waitForTimeout(250); ok('08.adv-home-lambda', await n('.dc-adv') === 2);
+  await clk('.mode-pill');
+  // §23 agents
+  await p.goto(base + '#agents'); await p.waitForTimeout(250);
+  ok('23.impl-labels', await n('.agent .impl.ok') === 11 && await n('.agent .impl.off') === 13);
+  // §26 prijzen
+  await p.goto(base + '#blueprint'); await p.waitForTimeout(200);
+  ok('26.prices', (await p.$$eval('#i-sub-price option', l => l.map(o => o.textContent))).join('|') === 'Free €0|Access €19,99|Pro €39,99|Elite €79,99');
+  // §33 dev
+  await p.goto(base + '#dev'); await p.waitForTimeout(250);
+  const tot = await p.evaluate(() => SPEC.R.length); ok('33.rtm-all', await n('#devrtm .rr') === tot, tot + ' vereisten');
+  await clk('[data-set="dev.st"][data-val="B"]'); const nb = await p.evaluate(() => SPEC.count().B); ok('33.filter-status', await n('#devrtm .rr') === nb, nb + ' geblokkeerd');
+  await clk('[data-set="dev.st"][data-val="all"]');
+  await p.fill('#i-dev-q', 'telegram'); await p.waitForTimeout(150); ok('33.search', await n('#devrtm .rr') >= 1 && (await txt('#devrtm')).toLowerCase().includes('telegram'));
+  await p.fill('#i-dev-q', '<img src=x onerror=window.__x=1>'); await p.waitForTimeout(150);
+  ok('sec.xss-dev', await p.evaluate(() => !window.__x && !document.querySelector('#devrtm img')));
+  await p.fill('#i-dev-q', '');
+  await p.selectOption('#i-dev-sec', '07'); await p.waitForTimeout(150); ok('33.filter-section', (await p.$$eval('#devrtm .rid', l => l.map(x => x.textContent))).every(x => x.startsWith('07.')));
+  ok('24.pagemap', await n('.pmap .pm') >= 37);
+  await p.selectOption('#i-dev-ak', 'portrait'); await p.waitForTimeout(150);
+  ok('07.asset-player', /ontbreekt/.test(await txt('.atab tbody')) && await n('.atab tbody tr') === 60, (await n('.atab tbody tr')) + ' rijen (eerste 60 van 84)');
+  ok('07.asset-fields', await p.evaluate(() => SQ.assets.every(a => 'playerId' in a && 'teamId' in a && 'managerId' in a && 'leagueId' in a && 'stadiumId' in a && a.source && a.rights && a.lastVerification)));
+  ok('07.no-generated-portrait', await p.evaluate(() => SQ.assets.filter(a => a.kind === 'portrait').every(a => !a.src)));
+  ok('30.blockers', await n('.blk li') === await p.evaluate(() => SPEC.BLOCKERS.length));
+  ok('29.providers-untested', (await txt('.si-panel:last-of-type table')).includes('Niet getest') || /Niet getest/.test(await p.evaluate(() => document.body.textContent)));
+  ok('28.no-keys', await p.evaluate(async () => { const src = [...document.scripts].map(s => s.src).filter(Boolean); let bad = false; for (const u of src) { try { const t = await (await fetch(u)).text(); if (/api[_-]?key\s*[:=]\s*['"][A-Za-z0-9]{16,}|sk-[A-Za-z0-9]{20,}|Bearer [A-Za-z0-9]{20,}/i.test(t)) bad = true; } catch (e) {} } return !bad; }));
+  // ---- Blueprint V4 ----
+  await p.goto(base + '#match-m07'); await p.waitForTimeout(250);
+  ok('BP09.10 gate-geen-lock', /Onvoldoende data/.test(await txt('.banner')) && await n('.si-score-feature') === 0 && await p.evaluate(() => !C.latest('m07')));
+  await p.goto(base + '#match-p01'); await p.waitForTimeout(250);
+  ok('BP03 p01 gearchiveerd', /Uitgesteld/.test(await txt('.banner')) && /gearchiveerd/.test(await txt('#main')));
+  await p.goto(base + '#journal'); await p.waitForTimeout(250);
+  ok('BP03 journal-archief', /gearchiveerd • uitgesteld/.test(await txt('#main')) && await p.evaluate(() => { const e = C.latest('p01'); return !C.evalEntry(e) && !document.querySelector(`[data-act="entryform"][data-id="${e.id}"]`); }));
+  await p.goto(base + '#match-m01'); await p.waitForTimeout(250);
+  const idS = await p.evaluate(() => (document.querySelector('.ex-src b') || {}).textContent);
+  ok('BP08 simple-5+3', await n('.explain > .ex-rows > .ex') === 5 && await n('.explain details .ex') === 3);
+  await clk('.mode-pill'); const idA = await p.evaluate(() => document.body.textContent.includes(C.latest('m01').id));
+  ok('BP08.11 zelfde prediction-ID', idS === await p.evaluate(() => C.latest('m01').id) && idA, idS);
+  await clk('.mode-pill');
+  await p.goto(base + '#agents'); await p.waitForTimeout(250);
+  ok('BP23 gepland-zonder-activiteit', await p.evaluate(() => SQ.agents.filter(a => a.status === 'planned').every(a => !a.latency && !a.evidence.length)) && await n('.agent .s-planned') === 11);
+  await p.goto(base + '#forensics'); await p.waitForTimeout(250); ok('BP22 V4-klassen', /Beschikbaarheidsfout/.test(await txt('#main')) && /Regimeverandering/.test(await txt('#main')));
+  await p.goto(base + '#system'); await p.waitForTimeout(250); ok('BP32 export-DEMO', /"data_status": "DEMO"/.test(await txt('pre.code')) && /"kickoff_utc": "2026-12-02T19:00Z"/.test(await txt('pre.code')));
+  await p.goto(base + '#blueprint'); await p.waitForTimeout(250); ok('BP26 break-even', /24 leden/.test(await txt('#beout')));
+  await p.goto(base + '#overview'); await p.waitForTimeout(250); await clk('.daycard .x12l .info-i'); ok('BP27 eenheid-bron', /Eenheid/.test(await txt('.sheet')) && /Bron en tijdvenster/.test(await txt('.sheet')) && /DEMO/.test(await txt('.sheet'))); await p.keyboard.press('Escape');
+  // tijdzone wisselen
+  await p.goto(base + '#profile'); await p.waitForTimeout(250); await p.selectOption('#i-tz', 'Europe/London'); await p.waitForTimeout(200);
+  await p.goto(base + '#overview'); await p.waitForTimeout(250);
+  const tl = await p.$$eval('#daylist .dc-time', l => l.map(x => x.firstChild.textContent + ' ' + x.querySelector('small').textContent));
+  ok('BP05.19 tijdzone-London', tl[0].startsWith('19:00') && /GMT|UTC/.test(tl[0]), tl.join(' | '));
+  await p.goto(base + '#profile'); await p.waitForTimeout(200); await p.selectOption('#i-tz', 'Europe/Amsterdam'); await p.waitForTimeout(200);
+  ok('BP unit utc', await p.evaluate(() => C.utcIso('2026-12-02T20:00') === '2026-12-02T19:00Z' && C.utcIso('2026-07-01T20:00') === '2026-07-01T18:00Z' && C.utcIso('2026-03-29T03:00') === '2026-03-29T01:00Z' && C.utcIso('2026-10-25T01:30') === '2026-10-24T23:30Z'));
+  // komend en uitslagen gescheiden: zet m02 tijdelijk op afgerond
+  await p.goto(base + '#overview'); await p.waitForTimeout(200);
+  await p.evaluate(() => { const f = SQ.fixture('m02'); f.status = 'finished'; f.result = [1, 1]; C.render(true); });
+  ok('BP05.20 komend-vs-uitslagen', (await p.$$eval('#daylist .dsec', l => l.map(x => x.textContent))).join() === 'Komende wedstrijden,Uitslagen');
+  await p.evaluate(() => { const f = SQ.fixture('m02'); f.status = 'upcoming'; delete f.result; C.render(true); });
+  ok('js.errors', errs.length === 0, errs.join(' | '));
+  require('fs').writeFileSync(require('./base').OUT + '/v4_tests.csv', 'test;resultaat;details\n' + R.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\n'));
+  console.log(R.filter(r => r[1] === 'PASS').length + '/' + R.length + ' PASS');
+  await b.close();
+  process.exit(R.every(r => r[1] === 'PASS') ? 0 : 1);
+})();

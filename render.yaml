@@ -1,0 +1,15 @@
+# Render Blueprint (optioneel): API in de EU-regio Frankfurt. Database-URL zet je als secret in het Render-dashboard.
+services:
+  - type: web
+    name: sportiq-api
+    runtime: docker
+    dockerfilePath: services/Dockerfile
+    dockerContext: .
+    region: frankfurt
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false          # invullen in het dashboard, niet in de repo
+      - key: SPORTIQ_CORS_ORIGINS
+        sync: false          # bijv. https://jouw-site.vercel.app

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPORTIQ — Football Intelligence (demo)</title>
+<meta name="theme-color" content="#041A13">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sportiq.css">
+<link rel="stylesheet" href="sportiq-cinematic.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gold-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9B0"/><stop offset=".24" stop-color="#F2CB72"/><stop offset=".55" stop-color="#E6B64F"/><stop offset="1" stop-color="#BA842E"/></linearGradient>
+  <linearGradient id="gold-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8BC59" stop-opacity=".42"/><stop offset="1" stop-color="#E8BC59" stop-opacity="0"/></linearGradient>
+  <radialGradient id="pl-grad" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#b9f7c9"/><stop offset=".6" stop-color="#4bd278"/><stop offset="1" stop-color="#1d7a49"/></radialGradient>
+</defs></svg>
+<div class="si-app" id="app">
+  <nav class="si-sidebar" id="side" aria-label="Alle schermen"></nav>
+  <div class="si-shell">
+    <header class="si-header root" id="hdr"></header>
+    <main class="si-main" id="main" tabindex="-1">
+      <p class="boot">SPORTIQ laden…</p>
+    </main>
+  </div>
+  <nav class="si-bottom" id="bnav" aria-label="Hoofdnavigatie"></nav>
+</div>
+<div class="scrim" id="scrim" data-act="closeall" hidden></div>
+<aside class="sheet" id="sheet" hidden aria-modal="true" role="dialog"></aside>
+<div class="tip" id="tip" hidden></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<script src="data.js"></script>
+<script src="spec.js"></script>
+<script src="visuals.js"></script>
+<script src="core.js"></script>
+<script src="views1.js"></script>
+<script src="views2.js"></script>
+</body>
+</html>
